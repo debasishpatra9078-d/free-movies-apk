@@ -2,7 +2,7 @@
   <img src="assets/free-movies-logo.svg" alt="Free Movies" width="320" />
 
   <h1>Free Movies</h1>
-  <p>Open-source <strong>Android (Phone, Tablet & Desktop)</strong> and <strong>Desktop (Windows / Linux / macOS)</strong> app with animated frosted-glass aurora UI and built-in Ad Shield.</p>
+  <p>Open-source <strong>Android (Phone & Tablet)</strong> and <strong>Windows Desktop</strong> app with animated frosted-glass aurora UI and built-in Ad Shield.</p>
 
   <p>
     <a href="https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Setup-win-x64.exe">
@@ -12,7 +12,7 @@
       <img src="https://img.shields.io/badge/Android%20APK-v1.0.1-7C3AED?style=for-the-badge&logo=android&logoColor=white" alt="Download Android APK" />
     </a>
     <a href="https://github.com/debasishpatrag1/free-movies-apk/releases/latest">
-      <img src="https://img.shields.io/badge/All%20Downloads-Releases-EC4899?style=for-the-badge&logo=github&logoColor=white" alt="All Releases" />
+      <img src="https://img.shields.io/badge/Latest%20Release-v1.0.1-EC4899?style=for-the-badge&logo=github&logoColor=white" alt="Latest Release" />
     </a>
   </p>
 </div>
@@ -21,28 +21,19 @@
 
 ## Direct Install
 
-Download and install directly on your laptop or phone — no extra app or Node.js required.
+Download and install directly on your **Android device** or **Windows laptop/PC** — no extra app or setup required.
 
 | Platform | Format | Direct Download |
 | --- | --- | --- |
+| **Android** (Phone & Tablet) | APK (`v1.0.1`) | [free-movies.apk](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/free-movies.apk) |
 | **Windows 10/11** (Recommended) | Setup Installer (`.exe`) | [Free-Movies-Setup-win-x64.exe](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Setup-win-x64.exe) |
 | **Windows 10/11** | Portable (No Install `.exe`) | [Free-Movies-Portable-win-x64.exe](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Portable-win-x64.exe) |
-| **Linux** | AppImage | [Free-Movies-linux-x86_64.AppImage](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-linux-x86_64.AppImage) |
-| **Linux** (Ubuntu / Debian) | `.deb` Package | [Free-Movies-linux-amd64.deb](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-linux-amd64.deb) |
-| **macOS** (Apple Silicon M1–M4) | `.dmg` Installer | [Free-Movies-mac-arm64.dmg](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-mac-arm64.dmg) |
-| **macOS** (Intel) | `.dmg` Installer | [Free-Movies-mac-x64.dmg](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-mac-x64.dmg) |
-| **Android** (Phone, Tablet & Chromebook) | APK (`v1.0.1`) | [free-movies.apk](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/free-movies.apk) |
 
-### Windows / Laptop Install Steps
+### Windows Install Steps
 1. Click **[Free-Movies-Setup-win-x64.exe](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Setup-win-x64.exe)** to download directly to your PC.
 2. Double-click the downloaded `.exe` file. *(If Windows SmartScreen warns about an unsigned open-source app, click **More info → Run anyway**.)*
 3. Follow the installer wizard and launch **Free Movies** from your Desktop or Start Menu.
 4. Prefer no installation? Download **[Free-Movies-Portable-win-x64.exe](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Portable-win-x64.exe)** and run it directly.
-
-### Linux / macOS Install Steps
-- **Linux (`.deb`):** `sudo apt install ./Free-Movies-linux-amd64.deb`
-- **Linux (`.AppImage`):** `chmod +x Free-Movies-linux-x86_64.AppImage && ./Free-Movies-linux-x86_64.AppImage`
-- **macOS (`.dmg`):** Open the `.dmg`, drag **Free Movies** into **Applications**. *(First launch: right-click → Open if Gatekeeper warns about an unsigned open-source build.)*
 
 ### Android Install Steps
 1. Tap **[free-movies.apk](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/free-movies.apk)** (or [backup repo link](https://github.com/debasishpatrag1/free-movies-apk/raw/main/releases/free-movies.apk)) to download.
@@ -57,14 +48,14 @@ Download and install directly on your laptop or phone — no extra app or Node.j
 
 - **App Name:** `Free Movies`
 - **Android Package Name:** `com.freemovies.app`
-- **Desktop App ID:** `com.freemovies.desktop`
+- **Windows Desktop App ID:** `com.freemovies.desktop`
 - **Version:** `1.0.1` (`versionCode 2`)
 - **Android Min / Target SDK:** API `24` (Android 7.0) → API `35` (Android 15)
 - **Android Permissions:** `INTERNET`, `ACCESS_NETWORK_STATE`
 
 ## Features
 
-### Shared Across Phone, Tablet & Desktop
+### Shared Across Android & Windows
 - **Free Movies Aurora Glass Branding:**
   - Animated frosted-glass logo (`assets/free-movies-logo.svg` & `FreeMoviesLogoView`).
   - Matching aurora launch splash (`SplashView` on Android, CSS aurora splash in `desktop/src/shell.html`).
@@ -80,20 +71,20 @@ Download and install directly on your laptop or phone — no extra app or Node.j
 - **Security Hardening:**
   - HTTPS-only navigation, strict SSL rejection, pop-up blocking, disabled file/content access, disabled geolocation/permissions, and sandboxed/context-isolated Electron views.
 
-### Android (Phone, Tablet & Chromebook / Desktop Mode)
+### Android (Phone & Tablet)
 - **Phones:** Compact single-row overlay with the animated **Free Movies** logo beside the 3-lines menu button and **Ad Shield** on the right (stays phone mode even when rotated sideways for video!).
-- **Tablets / Desktop Windows (`smallestScreenWidthDp ≥ 600` & width `≥ 720dp`):** Adaptive aurora toolbar above the WebView with **Free Movies** logo, **Back**, **Forward**, **Reload**, **Home**, **Desktop / Mobile Mode**, **Fullscreen**, **Ad Shield**, and **More Options**.
+- **Tablets / Wide Windows (`smallestScreenWidthDp ≥ 600` & width `≥ 720dp`):** Adaptive aurora toolbar above the WebView with **Free Movies** logo, **Back**, **Forward**, **Reload**, **Home**, **Desktop / Mobile Mode**, **Fullscreen**, **Ad Shield**, and **More Options**.
 - **Reliable Fullscreen Exit:** Floating cutout-safe **Exit Fullscreen (`×`)** button, `PRIORITY_OVERLAY` Back gesture handler, hardware Back key (`KEYCODE_BACK`), and `Esc` key all exit fullscreen cleanly and restore orientation & system bars.
 - **Keyboard Shortcuts:** `Alt+←`/`Alt+→` (Back/Forward), `F5`/`Ctrl+R` (Reload), `Ctrl+H` (Home), `Ctrl+Shift+D` (Desktop/Mobile Mode), `Ctrl+Shift+S` (Ad Shield), `F11` (Fullscreen), `Esc` (Exit Fullscreen).
 
-### Desktop App (`desktop/` — Electron)
+### Windows Desktop App (`desktop/` — Electron)
 - Built with **Electron** (`BrowserWindow` + `WebContentsView`, `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`).
 - Custom frameless cosmic-indigo aurora titlebar with animated **Free Movies** logo, navigation buttons, **Desktop/Mobile View** toggle, **Always on Top (Pin)**, **Fullscreen (`F11`)**, **Ad Shield** with live blocked count badge, zoom controls (`Ctrl++`/`Ctrl+-`/`Ctrl+0`), and **Clear Cache**.
 - Single-instance lock, persisted window bounds & settings, and custom offline glass error card.
 
 ## Building From Source
 
-### Generate Icons (Android + Desktop)
+### Generate Icons (Android + Windows)
 ```bash
 python3 generate_icons.py
 ```
@@ -105,14 +96,12 @@ export KEY_PASS="your-keystore-password"
 ```
 The signed APK is generated at `dist/free-movies.apk`.
 
-### Build Desktop App Locally (Optional)
+### Build Windows Desktop App Locally (Optional)
 ```bash
 cd desktop
 npm install
-npm start          # Run desktop app
-npm run dist:win   # Windows Setup + Portable .exe
-npm run dist:linux # Linux AppImage + .deb
-npm run dist:mac   # macOS .dmg (arm64 + x64)
+npm start        # Run Windows desktop app
+npm run dist:win # Build Windows Setup + Portable .exe
 ```
 
 ## License

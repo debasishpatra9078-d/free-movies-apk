@@ -1,4 +1,4 @@
-name: Build Desktop Installers & Publish Release
+name: Build Windows Desktop & Publish Release
 
 on:
   push:
@@ -46,59 +46,25 @@ jobs:
           if-no-files-found: error
           path: desktop/release/*.exe
 
-  build-linux:
-    name: Build Linux (x64)
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install desktop dependencies
-        working-directory: desktop
-        run: npm install --no-audit --no-fund
-
-      - name: Build Linux installers
-        working-directory: desktop
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: "false"
-        run: npm run dist:linux
-
-      - name: List built artifacts
-        run: ls -lh desktop/release/
-
-      - name: Upload Linux artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: installers-linux
-          if-no-files-found: error
-          path: |
-            desktop/release/*.AppImage
-            desktop/release/*.deb
-
   publish-release:
-    name: Publish Windows, Linux & Android Release
-    needs: [build-windows, build-linux]
+    name: Publish Android & Windows Release
+    needs: [build-windows]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Download Windows and Linux artifacts
+      - name: Download Windows artifacts
         uses: actions/download-artifact@v4
         with:
+          name: installers-windows
           path: artifacts
-          merge-multiple: true
 
       - name: Collect release assets
         run: |
           mkdir -p upload
           cp -f releases/free-movies.apk upload/free-movies.apk
-          cp -f artifacts/* upload/
+          cp -f artifacts/*.exe upload/
           ls -lh upload/
 
       - name: Read app version
@@ -115,13 +81,9 @@ jobs:
 
           | Platform | Direct Download |
           | --- | --- |
-          | **Android** (Phone, Tablet & Chromebook) | [free-movies.apk](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/free-movies.apk) |
-          | **Windows** (Installer) | [Free-Movies-Setup-win-x64.exe](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Setup-win-x64.exe) |
-          | **Windows** (Portable, no install) | [Free-Movies-Portable-win-x64.exe](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Portable-win-x64.exe) |
-          | **Linux** (AppImage) | [Free-Movies-linux-x86_64.AppImage](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-linux-x86_64.AppImage) |
-          | **Linux** (Debian / Ubuntu `.deb`) | [Free-Movies-linux-amd64.deb](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-linux-amd64.deb) |
-          | **macOS** (Apple Silicon M1–M4) | [Free-Movies-mac-arm64.dmg](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-mac-arm64.dmg) |
-          | **macOS** (Intel) | [Free-Movies-mac-x64.dmg](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-mac-x64.dmg) |
+          | **Android** (Phone & Tablet) | [free-movies.apk](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/free-movies.apk) |
+          | **Windows 10/11** (Setup Installer) | [Free-Movies-Setup-win-x64.exe](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Setup-win-x64.exe) |
+          | **Windows 10/11** (Portable, no install) | [Free-Movies-Portable-win-x64.exe](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Portable-win-x64.exe) |
 
           ### What's Fixed in v1.0.1
           - **Android Fullscreen Exit Fix:**
@@ -129,48 +91,13 @@ jobs:
             - Added a subtle floating **Exit Fullscreen (`×`)** button inside the fullscreen video player (cutout-safe margins).
             - Guaranteed Back gesture/button (`PRIORITY_OVERLAY` `OnBackInvokedCallback` + `KEYCODE_BACK` + `Esc`) always exits fullscreen video and restores system bars cleanly.
             - Added re-entrancy guard and JS `exitFullscreen` / `webkitExitFullscreen` cleanup.
-          - **Direct Desktop Installers:** Automated Windows (`.exe`), Linux (`.AppImage` / `.deb`), and macOS (`.dmg`) installers attached directly to GitHub Releases.
-          - **Desktop Fullscreen Fix:** Added `webkitExitFullscreen` fallback and stuck-state recovery on `Esc`.
+          - **Windows Direct Installers:** Automated Setup (`.exe`) and Portable (`.exe`) installers attached directly to GitHub Releases.
+          - **Windows Fullscreen Fix:** Added `webkitExitFullscreen` fallback and stuck-state recovery on `Esc`.
           EOF
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" upload/* --clobber
-            gh release edit "$TAG" --title "Free Movies $TAG" --notes-file release-notes.md --latest
+            gh release edit "$TAG" --title "Free Movies $TAG (Android + Windows)" --notes-file release-notes.md --latest
           else
-            gh release create "$TAG" upload/* --target main --title "Free Movies $TAG" --notes-file release-notes.md --latest
+            gh release create "$TAG" upload/* --target main --title "Free Movies $TAG (Android + Windows)" --notes-file release-notes.md --latest
           fi
-
-  build-macos:
-    name: Build & Attach macOS (arm64 + x64)
-    needs: publish-release
-    runs-on: macos-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install desktop dependencies
-        working-directory: desktop
-        run: npm install --no-audit --no-fund
-
-      - name: Build macOS installers
-        working-directory: desktop
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: "false"
-        run: npm run dist:mac
-
-      - name: Read app version
-        id: ver
-        run: echo "version=$(node -p "require('./desktop/package.json').version")" >> "$GITHUB_OUTPUT"
-
-      - name: Attach macOS installers to release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: v${{ steps.ver.outputs.version }}
-        run: |
-          ls -lh desktop/release/
-          gh release upload "$TAG" desktop/release/*.dmg --clobber
