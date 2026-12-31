@@ -1,0 +1,56 @@
+name: Publish Android Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "releases/free-movies.apk"
+      - "AndroidManifest.xml"
+      - ".github/workflows/publish-android-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-android:
+    name: Publish Android APK Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read Android version
+        id: ver
+        run: |
+          VER=$(grep -oE 'android:versionName="[^"]+"' AndroidManifest.xml | cut -d'"' -f2)
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ steps.ver.outputs.version }}
+        run: |
+          cat <<EOF > release-notes.md
+          ## Direct Install (Android)
+
+          **[Download free-movies.apk ($TAG)](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/free-movies.apk)**
+
+          1. Tap the download link above.
+          2. Open \`free-movies.apk\` and allow **Install unknown apps** if prompted.
+          3. Tap **Install** and launch **Free Movies**.
+
+          ### What's New in $TAG
+          - **Android-Only Focus:** Removed desktop app and extra platform builds.
+          - **Clean Fullscreen:** Removed the floating top-right Exit (`×`) button in fullscreen (exit smoothly using Back gesture/button or `Esc`).
+          - **Logo Matched to 3-Lines Button:** Exact `44dp` height, `12dp` corners, `1.5dp` white→violet→cyan border, cosmic-indigo glass fill, and dynamic position sync flush beside the 3-lines menu button.
+          - **One-Tap In-App Update Popup:** Automatically checks for new releases on launch and shows an **Update Now** popup that downloads and launches the package installer directly (also refreshes Ad Shield filter lists from the quick menu).
+          - **Phone Volume & Brightness Sync:** Hardware volume keys control `STREAM_MUSIC` directly, HTML5 media stays synced at full player gain, video brightness filters are disabled, and display lighting follows the phone's exact system brightness (with screen kept awake during fullscreen video).
+          EOF
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" releases/free-movies.apk --clobber
+            gh release edit "$TAG" --title "Free Movies $TAG (Android)" --notes-file release-notes.md --latest
+          else
+            gh release create "$TAG" releases/free-movies.apk --target main --title "Free Movies $TAG (Android)" --notes-file release-notes.md --latest
+          fi

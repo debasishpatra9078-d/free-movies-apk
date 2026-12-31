@@ -13,6 +13,5 @@
     <string name="desc_home">Home</string>
     <string name="desc_view_mode">Toggle Desktop or Mobile Mode</string>
     <string name="desc_fullscreen">Toggle Fullscreen</string>
-    <string name="desc_exit_fullscreen">Exit Fullscreen</string>
     <string name="desc_menu">More Options</string>
 </resources>

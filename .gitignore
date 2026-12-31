@@ -1,9 +1,4 @@
 build/
-!desktop/build/
-desktop/build/*
-!desktop/build/icon.png
-!desktop/build/icon-256.png
-!desktop/build/icon.ico
 dist/
 keystore/
 *.apk
@@ -12,6 +7,3 @@ keystore/
 *.keystore
 __pycache__/
 .DS_Store
-desktop/node_modules/
-desktop/dist/
-desktop/release/

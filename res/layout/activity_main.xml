@@ -140,14 +140,14 @@
                 android:layout_height="match_parent"
                 android:background="@color/bg_obsidian" />
 
-            <!-- Animated frosted-glass Free Movies logo (phone mode): beside 3-lines button (3dp gap) -->
+            <!-- Free Movies logo styled & aligned flush beside 3-lines menu button (44dp tall, top=10dp, 2dp seam) -->
             <com.freemovies.app.FreeMoviesLogoView
                 android:id="@+id/header_logo"
-                android:layout_width="160dp"
-                android:layout_height="52dp"
+                android:layout_width="148dp"
+                android:layout_height="44dp"
                 android:layout_gravity="top|start"
-                android:layout_marginStart="59dp"
-                android:layout_marginTop="6dp"
+                android:layout_marginStart="58dp"
+                android:layout_marginTop="10dp"
                 android:clickable="true"
                 android:contentDescription="@string/app_name"
                 android:elevation="8dp"
@@ -254,29 +254,13 @@
         </FrameLayout>
     </LinearLayout>
 
-    <!-- Fullscreen HTML5 Video Container -->
+    <!-- Fullscreen HTML5 Video Container (exit with Back gesture/button or Esc) -->
     <FrameLayout
         android:id="@+id/fullscreen_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="#FF000000"
-        android:visibility="gone">
-
-        <ImageButton
-            android:id="@+id/btn_exit_fullscreen"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_gravity="top|end"
-            android:layout_marginTop="16dp"
-            android:layout_marginEnd="16dp"
-            android:alpha="0.82"
-            android:background="@drawable/bg_exit_fs"
-            android:contentDescription="@string/desc_exit_fullscreen"
-            android:elevation="24dp"
-            android:padding="10dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_close" />
-    </FrameLayout>
+        android:visibility="gone" />
 
     <!-- Cinematic Aurora Launch Splash Overlay -->
     <FrameLayout

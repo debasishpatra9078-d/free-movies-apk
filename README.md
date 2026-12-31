@@ -2,44 +2,32 @@
   <img src="assets/free-movies-logo.svg" alt="Free Movies" width="320" />
 
   <h1>Free Movies</h1>
-  <p>Open-source <strong>Android (Phone & Tablet)</strong> and <strong>Windows Desktop</strong> app with animated frosted-glass aurora UI and built-in Ad Shield.</p>
+  <p>Open-source <strong>Android</strong> app with animated aurora glass UI, logo matched to the 3-lines menu button, phone-synced volume & brightness, built-in Ad Shield, and one-tap in-app updates.</p>
 
   <p>
-    <a href="https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Setup-win-x64.exe">
-      <img src="https://img.shields.io/badge/Windows%20Installer-.exe%20(x64)-06B6D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows Installer" />
-    </a>
     <a href="https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/free-movies.apk">
-      <img src="https://img.shields.io/badge/Android%20APK-v1.0.1-7C3AED?style=for-the-badge&logo=android&logoColor=white" alt="Download Android APK" />
+      <img src="https://img.shields.io/badge/Download%20APK-Android%20(v1.0.2)-7C3AED?style=for-the-badge&logo=android&logoColor=white" alt="Download Android APK" />
     </a>
     <a href="https://github.com/debasishpatrag1/free-movies-apk/releases/latest">
-      <img src="https://img.shields.io/badge/Latest%20Release-v1.0.1-EC4899?style=for-the-badge&logo=github&logoColor=white" alt="Latest Release" />
+      <img src="https://img.shields.io/badge/Latest%20Release-v1.0.2-EC4899?style=for-the-badge&logo=github&logoColor=white" alt="Latest Release" />
+    </a>
+    <a href="LICENSE">
+      <img src="https://img.shields.io/badge/License-MIT-06B6D4?style=for-the-badge" alt="MIT License" />
     </a>
   </p>
 </div>
 
 ---
 
-## Direct Install
+## Direct Install (Android)
 
-Download and install directly on your **Android device** or **Windows laptop/PC** — no extra app or setup required.
+**[Download `free-movies.apk` (v1.0.2)](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/free-movies.apk)**
 
-| Platform | Format | Direct Download |
-| --- | --- | --- |
-| **Android** (Phone & Tablet) | APK (`v1.0.1`) | [free-movies.apk](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/free-movies.apk) |
-| **Windows 10/11** (Recommended) | Setup Installer (`.exe`) | [Free-Movies-Setup-win-x64.exe](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Setup-win-x64.exe) |
-| **Windows 10/11** | Portable (No Install `.exe`) | [Free-Movies-Portable-win-x64.exe](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Portable-win-x64.exe) |
-
-### Windows Install Steps
-1. Click **[Free-Movies-Setup-win-x64.exe](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Setup-win-x64.exe)** to download directly to your PC.
-2. Double-click the downloaded `.exe` file. *(If Windows SmartScreen warns about an unsigned open-source app, click **More info → Run anyway**.)*
-3. Follow the installer wizard and launch **Free Movies** from your Desktop or Start Menu.
-4. Prefer no installation? Download **[Free-Movies-Portable-win-x64.exe](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Portable-win-x64.exe)** and run it directly.
-
-### Android Install Steps
-1. Tap **[free-movies.apk](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/free-movies.apk)** (or [backup repo link](https://github.com/debasishpatrag1/free-movies-apk/raw/main/releases/free-movies.apk)) to download.
+1. Tap the **Download APK** button above on your Android phone or tablet.
 2. Open `free-movies.apk` and allow **Install unknown apps** if prompted.
-3. Tap **Install** and open **Free Movies**.
+3. Tap **Install** and launch **Free Movies**.
 
+> **Backup link:** [releases/free-movies.apk](https://github.com/debasishpatrag1/free-movies-apk/raw/main/releases/free-movies.apk)  
 > **Extra Tip:** For system-wide ad blocking on Android, enable **Settings → Network & internet → Private DNS** with `dns.adguard-dns.com`.
 
 ---
@@ -47,62 +35,45 @@ Download and install directly on your **Android device** or **Windows laptop/PC*
 ## App Details
 
 - **App Name:** `Free Movies`
-- **Android Package Name:** `com.freemovies.app`
-- **Windows Desktop App ID:** `com.freemovies.desktop`
-- **Version:** `1.0.1` (`versionCode 2`)
-- **Android Min / Target SDK:** API `24` (Android 7.0) → API `35` (Android 15)
-- **Android Permissions:** `INTERNET`, `ACCESS_NETWORK_STATE`
+- **Package Name:** `com.freemovies.app`
+- **Version:** `1.0.2` (`versionCode 3`)
+- **Min / Target SDK:** API `24` (Android 7.0) → API `35` (Android 15)
+- **Permissions:** `INTERNET`, `ACCESS_NETWORK_STATE`, `REQUEST_INSTALL_PACKAGES`
 
 ## Features
 
-### Shared Across Android & Windows
-- **Free Movies Aurora Glass Branding:**
-  - Animated frosted-glass logo (`assets/free-movies-logo.svg` & `FreeMoviesLogoView`).
-  - Matching aurora launch splash (`SplashView` on Android, CSS aurora splash in `desktop/src/shell.html`).
-  - Matching icon suite generated by `generate_icons.py` (`res/mipmap-*`, `desktop/build/icon.png`, `desktop/build/icon-256.png`, `desktop/build/icon.ico`).
-- **Clean Branding & Asset Filtering:**
-  - Blocks upstream logo image assets at the network layer (even when Ad Shield is toggled OFF).
-  - Hides duplicate headers, watermarks, Telegram/WhatsApp buttons, web loaders, and footers via CSS.
-  - Scrubs upstream branding from titles, text nodes, attributes, and meta tags, and swaps favicons/manifests with the **Free Movies** aurora play icon.
+- **Logo Matched & Locked to 3-Lines Menu Button (`FreeMoviesLogoView`):**
+  - Exact `44dp` height, `12dp` corner radius, `1.5dp` white → violet → sky-cyan border, cosmic-indigo glass interior (`#17143B → #0F0E28`), and luminous shimmer matching `.menu-btn` & the Ad Shield button.
+  - Dynamically synced beside `.menu-btn` (`2dp` seam) so it stays glued right next to the 3-lines button.
+- **Clean Fullscreen Video:**
+  - Zero floating top-right Exit (`×`) button obstructing the video.
+  - Back gesture / hardware Back button / `Esc` exits fullscreen cleanly and restores phone orientation and system bars (landscape rotation on phones never gets stuck).
+- **Phone-Synced Volume & Display Brightness:**
+  - Hardware volume buttons always control Android's real `STREAM_MUSIC` media volume, and HTML5 video/audio players stay synced at full player gain (`volume = 1`).
+  - Display brightness strictly follows the phone's system brightness & auto-brightness (`BRIGHTNESS_OVERRIDE_NONE`), and CSS dimming/brightness filters on `<video>` are blocked.
+  - Keeps the screen awake (`FLAG_KEEP_SCREEN_ON`) only during fullscreen video playback.
+- **One-Tap In-App Update Popup (`AppUpdater` + `ApkFileProvider`):**
+  - Automatically checks GitHub Releases on launch and pops up an **Update Available** dialog when a newer version is live.
+  - Tapping **Update Now** downloads `free-movies.apk` directly with live progress, verifies the APK signature header, and launches the Android package installer immediately (if Android asks once to allow **Install unknown apps**, returning to the app auto-starts the download & installer).
+  - Long-press the **Ad Shield** button → **Update App & Ad Filters** to refresh ad filter lists and check for app updates together.
 - **Non-Reloading Ad Shield (ON by default):**
   - Built-in offline blocklist (180+ ad, pop-under, redirect, push, and tracker domains).
-  - Daily auto-updating open-source community filter lists cached locally.
+  - Auto-updates open-source community filter lists daily and caches locally.
   - Dynamic DOM killer for sticky/fixed bottom popups, obfuscated overlays, `window.open` pop-unders, notification prompts, and tracker beacons.
-- **Security Hardening:**
-  - HTTPS-only navigation, strict SSL rejection, pop-up blocking, disabled file/content access, disabled geolocation/permissions, and sandboxed/context-isolated Electron views.
-
-### Android (Phone & Tablet)
-- **Phones:** Compact single-row overlay with the animated **Free Movies** logo beside the 3-lines menu button and **Ad Shield** on the right (stays phone mode even when rotated sideways for video!).
-- **Tablets / Wide Windows (`smallestScreenWidthDp ≥ 600` & width `≥ 720dp`):** Adaptive aurora toolbar above the WebView with **Free Movies** logo, **Back**, **Forward**, **Reload**, **Home**, **Desktop / Mobile Mode**, **Fullscreen**, **Ad Shield**, and **More Options**.
-- **Reliable Fullscreen Exit:** Floating cutout-safe **Exit Fullscreen (`×`)** button, `PRIORITY_OVERLAY` Back gesture handler, hardware Back key (`KEYCODE_BACK`), and `Esc` key all exit fullscreen cleanly and restore orientation & system bars.
-- **Keyboard Shortcuts:** `Alt+←`/`Alt+→` (Back/Forward), `F5`/`Ctrl+R` (Reload), `Ctrl+H` (Home), `Ctrl+Shift+D` (Desktop/Mobile Mode), `Ctrl+Shift+S` (Ad Shield), `F11` (Fullscreen), `Esc` (Exit Fullscreen).
-
-### Windows Desktop App (`desktop/` — Electron)
-- Built with **Electron** (`BrowserWindow` + `WebContentsView`, `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`).
-- Custom frameless cosmic-indigo aurora titlebar with animated **Free Movies** logo, navigation buttons, **Desktop/Mobile View** toggle, **Always on Top (Pin)**, **Fullscreen (`F11`)**, **Ad Shield** with live blocked count badge, zoom controls (`Ctrl++`/`Ctrl+-`/`Ctrl+0`), and **Clear Cache**.
-- Single-instance lock, persisted window bounds & settings, and custom offline glass error card.
+- **Clean Branding & Security Hardening:**
+  - Blocks upstream logo image assets at the network layer, scrubs upstream branding from titles/text/meta/favicons, enforces HTTPS-only with strict SSL rejection, disables file/content access, and turns off third-party cookies.
 
 ## Building From Source
 
-### Generate Icons (Android + Windows)
+Requires Java JDK, Android SDK `build-tools/35.0.0`, and `platforms/android-35` (`ANDROID_HOME` set).
+
 ```bash
 python3 generate_icons.py
-```
-
-### Build Android APK
-```bash
 export KEY_PASS="your-keystore-password"
 ./build.sh
 ```
-The signed APK is generated at `dist/free-movies.apk`.
 
-### Build Windows Desktop App Locally (Optional)
-```bash
-cd desktop
-npm install
-npm start        # Run Windows desktop app
-npm run dist:win # Build Windows Setup + Portable .exe
-```
+The signed APK is generated at `dist/free-movies.apk`.
 
 ## License
 

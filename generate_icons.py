@@ -58,7 +58,7 @@ def sd_triangle(px, py, ax, ay, bx, by, cx, cy):
 
 
 def render_icon(size, is_round):
-    samples = 2 if size >= 256 else 4
+    samples = 4
     rows = []
     # Exact rounded play triangle proportions from the Free Movies SVG
     ax, ay = 0.435, 0.375
@@ -183,26 +183,6 @@ def write_png(path, width, height, raw_rows):
         f.write(encode_png(width, height, raw_rows))
 
 
-def write_ico(path, images):
-    """Write a multi-size Windows .ico containing PNG-encoded frames."""
-    count = len(images)
-    header = struct.pack("<HHH", 0, 1, count)
-    offset = 6 + 16 * count
-    entries = []
-    blobs = []
-    for size, png_bytes in images:
-        dim = 0 if size >= 256 else size
-        entries.append(struct.pack("<BBBBHHII", dim, dim, 0, 0, 1, 32, len(png_bytes), offset))
-        blobs.append(png_bytes)
-        offset += len(png_bytes)
-    with open(path, "wb") as f:
-        f.write(header)
-        for entry in entries:
-            f.write(entry)
-        for blob in blobs:
-            f.write(blob)
-
-
 def main():
     root_dir = os.path.dirname(os.path.abspath(__file__))
     res_dir = os.path.join(root_dir, "res")
@@ -213,25 +193,8 @@ def main():
         write_png(os.path.join(out_dir, "ic_launcher_round.png"), size, size, render_icon(size, True))
         print(f"Generated {folder} ({size}x{size})")
 
-    desktop_build = os.path.join(root_dir, "desktop", "build")
-    os.makedirs(desktop_build, exist_ok=True)
-    ico_frames = []
-    for size in (16, 32, 48, 64, 128, 256):
-        png_data = encode_png(size, size, render_icon(size, False))
-        ico_frames.append((size, png_data))
-        if size == 256:
-            with open(os.path.join(desktop_build, "icon-256.png"), "wb") as f:
-                f.write(png_data)
-            print("Generated desktop/build/icon-256.png (256x256)")
-    write_ico(os.path.join(desktop_build, "icon.ico"), ico_frames)
-    print("Generated desktop/build/icon.ico (16..256)")
-
-    icon_512 = encode_png(512, 512, render_icon(512, False))
-    with open(os.path.join(desktop_build, "icon.png"), "wb") as f:
-        f.write(icon_512)
-    print("Generated desktop/build/icon.png (512x512)")
-
 
 if __name__ == "__main__":
     main()
+
 

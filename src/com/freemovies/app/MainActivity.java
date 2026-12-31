@@ -13,6 +13,7 @@ import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Insets;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.net.http.SslError;
 import android.os.Build;
@@ -25,6 +26,7 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.SslErrorHandler;
@@ -60,6 +62,7 @@ public class MainActivity extends Activity {
     private static final long SPLASH_MAX_MS = 2600L;
 
     private final AdBlocker adBlocker = new AdBlocker();
+    private final AppUpdater appUpdater = new AppUpdater();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private SharedPreferences prefs;
 
@@ -81,7 +84,6 @@ public class MainActivity extends Activity {
     private FrameLayout errorOverlay;
     private TextView errorSubtitle;
     private FrameLayout fullscreenContainer;
-    private ImageButton btnExitFullscreen;
     private FrameLayout splashOverlay;
 
     private View customView;
@@ -103,6 +105,7 @@ public class MainActivity extends Activity {
     private OnBackInvokedCallback fullscreenBackCallback;
 
     private final Runnable dismissSplashRunnable = this::dismissSplash;
+    private final Runnable autoCheckUpdateRunnable = () -> appUpdater.checkForUpdate(this, true, null);
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -128,10 +131,13 @@ public class MainActivity extends Activity {
         errorOverlay = findViewById(R.id.error_overlay);
         errorSubtitle = findViewById(R.id.error_subtitle);
         fullscreenContainer = findViewById(R.id.fullscreen_container);
-        btnExitFullscreen = findViewById(R.id.btn_exit_fullscreen);
         splashOverlay = findViewById(R.id.splash_overlay);
         Button btnRetry = findViewById(R.id.btn_retry);
         Button btnHomeError = findViewById(R.id.btn_home_error);
+
+        // Always sync hardware volume keys and display brightness with the phone system.
+        setVolumeControlStream(AudioManager.STREAM_MUSIC);
+        syncSystemBrightness();
 
         prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         adBlocker.setEnabled(prefs.getBoolean(KEY_ADBLOCK_ENABLED, true));
@@ -156,6 +162,9 @@ public class MainActivity extends Activity {
         updateAdBlockButton();
         updateDesktopModeButton();
         updateNavButtons();
+
+        // Check GitHub Releases automatically and pop up Update dialog if a newer APK is live.
+        mainHandler.postDelayed(autoCheckUpdateRunnable, 2200L);
 
         btnRetry.setOnClickListener(v -> {
             hideError();
@@ -248,9 +257,6 @@ public class MainActivity extends Activity {
         }
         if (btnDesktopMenu != null) {
             btnDesktopMenu.setOnClickListener(v -> showQuickMenu());
-        }
-        if (btnExitFullscreen != null) {
-            btnExitFullscreen.setOnClickListener(v -> exitFullscreenVideo());
         }
     }
 
@@ -440,6 +446,20 @@ public class MainActivity extends Activity {
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
     }
 
+    private void runUpdateAll() {
+        Toast.makeText(this, "Checking for updates & refreshing filters…", Toast.LENGTH_SHORT).show();
+        adBlocker.forceSyncAsync(this, prefs, (totalRules, updated) -> {
+            // Silent refresh in parallel with APK update check.
+        });
+        appUpdater.checkForUpdate(this, false, () ->
+                Toast.makeText(
+                        this,
+                        "Up to date (v" + appUpdater.getCurrentVersionName(this) + ") • " + adBlocker.getRuleCount() + " ad rules",
+                        Toast.LENGTH_SHORT
+                ).show()
+        );
+    }
+
     private void showQuickMenu() {
         String shieldLabel = adBlocker.isEnabled()
                 ? "Disable Ad Shield (" + adBlocker.getBlockedCount() + " blocked)"
@@ -449,11 +469,11 @@ public class MainActivity extends Activity {
                 : "Switch to Desktop Mode";
 
         String[] options = new String[]{
+                "Update App & Ad Filters (v" + appUpdater.getCurrentVersionName(this) + ")",
                 "Home",
                 "Reload Page",
                 viewModeLabel,
                 shieldLabel,
-                "Update Ad Filter Lists",
                 "Open in Browser"
         };
 
@@ -462,30 +482,21 @@ public class MainActivity extends Activity {
                 .setItems(options, (dialog, which) -> {
                     switch (which) {
                         case 0:
-                            hideError();
-                            webView.loadUrl(HOME_URL);
+                            runUpdateAll();
                             break;
                         case 1:
                             hideError();
-                            webView.reload();
+                            webView.loadUrl(HOME_URL);
                             break;
                         case 2:
-                            toggleDesktopMode();
+                            hideError();
+                            webView.reload();
                             break;
                         case 3:
-                            toggleAdShield();
+                            toggleDesktopMode();
                             break;
                         case 4:
-                            Toast.makeText(this, "Updating filter lists…", Toast.LENGTH_SHORT).show();
-                            adBlocker.forceSyncAsync(this, prefs, (totalRules, updated) ->
-                                    mainHandler.post(() -> Toast.makeText(
-                                            this,
-                                            updated
-                                                    ? "Updated! " + totalRules + " ad rules active"
-                                                    : "Using " + totalRules + " active rules",
-                                            Toast.LENGTH_SHORT
-                                    ).show())
-                            );
+                            toggleAdShield();
                             break;
                         case 5:
                             openCurrentInBrowser();
@@ -608,6 +619,18 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void syncSystemBrightness() {
+        Window window = getWindow();
+        if (window == null) {
+            return;
+        }
+        WindowManager.LayoutParams lp = window.getAttributes();
+        if (lp.screenBrightness != WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE) {
+            lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+            window.setAttributes(lp);
+        }
+    }
+
     private final class FreeMoviesAppBridge {
         @JavascriptInterface
         public void setChromeVisible(boolean visible) {
@@ -615,6 +638,30 @@ public class MainActivity extends Activity {
                 return;
             }
             mainHandler.post(() -> MainActivity.this.setChromeVisible(visible));
+        }
+
+        @JavascriptInterface
+        public void syncMenuPosition(float topCssPx, float rightCssPx, float heightCssPx) {
+            if (!isFirstPartyUrl(currentMainUrl) || desktopBarActive) {
+                return;
+            }
+            mainHandler.post(() -> {
+                if (headerLogo == null || btnAdBlock == null || desktopBarActive) {
+                    return;
+                }
+                float density = getResources().getDisplayMetrics().density;
+                float targetTopPx = topCssPx * density;
+                float baseTopPx = 10f * density;
+                float dy = Math.max(-40f * density, Math.min(80f * density, targetTopPx - baseTopPx));
+
+                float targetLogoStartPx = (rightCssPx + 2f) * density;
+                float baseLogoStartPx = 58f * density;
+                float dx = Math.max(-24f * density, Math.min(48f * density, targetLogoStartPx - baseLogoStartPx));
+
+                headerLogo.setTranslationY(dy);
+                headerLogo.setTranslationX(dx);
+                btnAdBlock.setTranslationY(dy);
+            });
         }
     }
 
@@ -661,24 +708,6 @@ public class MainActivity extends Activity {
         });
 
         splashOverlay.setOnApplyWindowInsetsListener((view, insets) -> insets);
-
-        if (fullscreenContainer != null && btnExitFullscreen != null) {
-            fullscreenContainer.setOnApplyWindowInsetsListener((view, insets) -> {
-                int cutoutTop = 0;
-                int cutoutRight = 0;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    Insets cutout = insets.getInsets(WindowInsets.Type.displayCutout());
-                    cutoutTop = cutout.top;
-                    cutoutRight = cutout.right;
-                }
-                int base = Math.round(16f * getResources().getDisplayMetrics().density);
-                FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) btnExitFullscreen.getLayoutParams();
-                lp.topMargin = base + cutoutTop;
-                lp.setMarginEnd(base + cutoutRight);
-                btnExitFullscreen.setLayoutParams(lp);
-                return insets;
-            });
-        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -846,21 +875,20 @@ public class MainActivity extends Activity {
         originalOrientation = getRequestedOrientation();
         forcedLandscapeForVideo = false;
 
-        // Add video view below the floating exit button so exit button stays clickable.
-        fullscreenContainer.addView(view, 0, new FrameLayout.LayoutParams(
+        fullscreenContainer.addView(view, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
         ));
-        if (btnExitFullscreen != null) {
-            btnExitFullscreen.setVisibility(View.VISIBLE);
-            btnExitFullscreen.bringToFront();
-        }
         fullscreenContainer.setVisibility(View.VISIBLE);
-        fullscreenContainer.requestApplyInsets();
         mainContent.setVisibility(View.GONE);
         if (!isLargeScreen(getResources().getConfiguration())) {
             forcedLandscapeForVideo = true;
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+        }
+        syncSystemBrightness();
+        setVolumeControlStream(AudioManager.STREAM_MUSIC);
+        if (getWindow() != null) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         }
         setImmersiveMode(true);
         updateFullscreenBackCallback();
@@ -884,6 +912,11 @@ public class MainActivity extends Activity {
             fullscreenContainer.removeView(viewToRemove);
             fullscreenContainer.setVisibility(View.GONE);
             mainContent.setVisibility(View.VISIBLE);
+
+            if (getWindow() != null) {
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            }
+            syncSystemBrightness();
 
             if (cb != null) {
                 cb.onCustomViewHidden();
@@ -1082,6 +1115,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        setVolumeControlStream(AudioManager.STREAM_MUSIC);
+        syncSystemBrightness();
+        appUpdater.resumePendingUpdate(this);
         webView.resumeTimers();
         webView.onResume();
     }
@@ -1089,6 +1125,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         mainHandler.removeCallbacks(dismissSplashRunnable);
+        mainHandler.removeCallbacks(autoCheckUpdateRunnable);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (fullscreenBackCallback != null) {
                 getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(fullscreenBackCallback);
