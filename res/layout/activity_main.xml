@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_obsidian">
+
+    <LinearLayout
+        android:id="@+id/main_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/bg_obsidian"
+        android:orientation="vertical">
+
+        <!-- Adaptive Tablet / Desktop Toolbar (shown automatically on wide screens >= 720dp) -->
+        <LinearLayout
+            android:id="@+id/desktop_toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_desktop_bar"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:visibility="gone">
+
+            <com.freemovies.app.FreeMoviesLogoView
+                android:id="@+id/desktop_header_logo"
+                android:layout_width="154dp"
+                android:layout_height="46dp"
+                android:clickable="true"
+                android:contentDescription="@string/app_name"
+                android:focusable="true" />
+
+            <ImageButton
+                android:id="@+id/btn_desktop_back"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/bg_icon_btn"
+                android:contentDescription="@string/desc_back"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_back" />
+
+            <ImageButton
+                android:id="@+id/btn_desktop_forward"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_icon_btn"
+                android:contentDescription="@string/desc_forward"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_forward" />
+
+            <ImageButton
+                android:id="@+id/btn_desktop_reload"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_icon_btn"
+                android:contentDescription="@string/desc_reload"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_reload" />
+
+            <ImageButton
+                android:id="@+id/btn_desktop_home"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_icon_btn"
+                android:contentDescription="@string/desc_home"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_home" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/btn_desktop_mode"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_icon_btn"
+                android:contentDescription="@string/desc_view_mode"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_desktop" />
+
+            <ImageButton
+                android:id="@+id/btn_desktop_fullscreen"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_icon_btn"
+                android:contentDescription="@string/desc_fullscreen"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_fullscreen" />
+
+            <ImageButton
+                android:id="@+id/btn_desktop_adblock"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_icon_btn"
+                android:contentDescription="@string/desc_adblock"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_shield" />
+
+            <ImageButton
+                android:id="@+id/btn_desktop_menu"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_icon_btn"
+                android:contentDescription="@string/desc_menu"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_more" />
+        </LinearLayout>
+
+        <!-- Single clean phone top area / main content frame -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@color/bg_obsidian"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <WebView
+                android:id="@+id/webview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/bg_obsidian" />
+
+            <!-- Animated frosted-glass Free Movies logo (phone mode): beside 3-lines button (3dp gap) -->
+            <com.freemovies.app.FreeMoviesLogoView
+                android:id="@+id/header_logo"
+                android:layout_width="160dp"
+                android:layout_height="52dp"
+                android:layout_gravity="top|start"
+                android:layout_marginStart="59dp"
+                android:layout_marginTop="6dp"
+                android:clickable="true"
+                android:contentDescription="@string/app_name"
+                android:elevation="8dp"
+                android:focusable="true" />
+
+            <!-- Ad Shield button (phone mode): aligned in the 3-lines row (44x44, top=10dp, end=12dp) -->
+            <ImageButton
+                android:id="@+id/btn_adblock"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/bg_icon_btn"
+                android:contentDescription="@string/desc_adblock"
+                android:elevation="8dp"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_shield" />
+
+            <!-- Offline / Error Overlay -->
+            <FrameLayout
+                android:id="@+id/error_overlay"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/bg_aurora"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginLeft="28dp"
+                    android:layout_marginRight="28dp"
+                    android:background="@drawable/bg_glass_card"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:padding="28dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:letterSpacing="0.18"
+                        android:text="@string/offline_eyebrow"
+                        android:textColor="@color/ice_cyan"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center"
+                        android:text="@string/offline_title"
+                        android:textColor="@color/text_primary"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/error_subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center"
+                        android:text="@string/offline_subtitle"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="24dp"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/btn_retry"
+                            android:layout_width="wrap_content"
+                            android:layout_height="44dp"
+                            android:background="@drawable/btn_primary"
+                            android:paddingLeft="28dp"
+                            android:paddingRight="28dp"
+                            android:text="@string/btn_retry"
+                            android:textAllCaps="false"
+                            android:textColor="@color/text_primary"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <Button
+                            android:id="@+id/btn_home_error"
+                            android:layout_width="wrap_content"
+                            android:layout_height="44dp"
+                            android:layout_marginStart="12dp"
+                            android:background="@drawable/btn_secondary"
+                            android:paddingLeft="24dp"
+                            android:paddingRight="24dp"
+                            android:text="@string/btn_home"
+                            android:textAllCaps="false"
+                            android:textColor="@color/text_primary"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Fullscreen HTML5 Video Container -->
+    <FrameLayout
+        android:id="@+id/fullscreen_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#FF000000"
+        android:visibility="gone" />
+
+    <!-- Cinematic Aurora Launch Splash Overlay -->
+    <FrameLayout
+        android:id="@+id/splash_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/bg_aurora"
+        android:clickable="true"
+        android:focusable="true">
+
+        <com.freemovies.app.SplashView
+            android:id="@+id/splash_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+
+</FrameLayout>

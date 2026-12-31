@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Aurora frosted-glass outer rim -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:centerColor="#997C3AED"
+                android:endColor="#D97DD3FC"
+                android:startColor="#E6FFFFFF" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+    <!-- Dark cosmic-indigo card interior -->
+    <item
+        android:bottom="1.5dp"
+        android:left="1.5dp"
+        android:right="1.5dp"
+        android:top="1.5dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#F2100E26" />
+            <corners android:radius="12.5dp" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,0 +1,17 @@
+build/
+!desktop/build/
+desktop/build/*
+!desktop/build/icon.png
+!desktop/build/icon-256.png
+!desktop/build/icon.ico
+dist/
+keystore/
+*.apk
+!releases/free-movies.apk
+*.jks
+*.keystore
+__pycache__/
+.DS_Store
+desktop/node_modules/
+desktop/dist/
+desktop/release/

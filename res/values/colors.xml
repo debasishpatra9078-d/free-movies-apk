@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Free Movies Aurora Glass + Obsidian Palette -->
+    <color name="bg_obsidian">#FF080808</color>
+    <color name="bg_aurora">#FF0B0A24</color>
+    <color name="bg_surface">#FF141414</color>
+    <color name="bg_card">#FF1B1B1F</color>
+    <color name="bg_header">#F5080808</color>
+    <color name="stroke_subtle">#597DD3FC</color>
+    <color name="stroke_active">#E6B6F6FF</color>
+
+    <color name="accent_crimson">#FFE50914</color>
+    <color name="accent_crimson_bright">#FFFF1E27</color>
+    <color name="ice_cyan">#FFB6F6FF</color>
+    <color name="aurora_cyan">#FF06B6D4</color>
+    <color name="aurora_pink">#FFEC4899</color>
+    <color name="violet_accent">#FF7C3AED</color>
+
+    <color name="text_primary">#FFFFFFFF</color>
+    <color name="text_secondary">#FFB8B8C2</color>
+    <color name="text_muted">#FF767682</color>
+
+    <color name="shield_on">#FF22C55E</color>
+    <color name="shield_off">#FF6E6E78</color>
+</resources>
