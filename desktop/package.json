@@ -4,7 +4,12 @@
   "version": "1.0.1",
   "description": "Free Movies cross-platform desktop app with aurora glass UI, built-in Ad Shield, and clean branding.",
   "main": "src/main.js",
-  "author": "Free Movies",
+  "homepage": "https://github.com/debasishpatrag1/free-movies-apk",
+  "desktopName": "free-movies.desktop",
+  "author": {
+    "name": "Free Movies",
+    "email": "228324237+debasishpatrag1@users.noreply.github.com"
+  },
   "license": "MIT",
   "scripts": {
     "start": "electron .",
@@ -54,6 +59,8 @@
       ],
       "icon": "build/icon.png",
       "category": "AudioVideo",
+      "syncDesktopName": true,
+      "maintainer": "Free Movies <228324237+debasishpatrag1@users.noreply.github.com>",
       "artifactName": "Free-Movies-linux-${arch}.${ext}",
       "desktop": {
         "entry": {
