@@ -13,23 +13,9 @@ permissions:
   contents: write
 
 jobs:
-  build-desktop:
-    name: Build ${{ matrix.label }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - label: Windows (x64)
-            os: windows-latest
-            script: dist:win
-          - label: Linux (x64)
-            os: ubuntu-latest
-            script: dist:linux
-          - label: macOS (arm64 + x64)
-            os: macos-latest
-            script: dist:mac
-
+  build-windows:
+    name: Build Windows (x64)
+    runs-on: windows-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -43,36 +29,66 @@ jobs:
         working-directory: desktop
         run: npm install --no-audit --no-fund
 
-      - name: Build installers
+      - name: Build Windows installers
         working-directory: desktop
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
-        run: npm run ${{ matrix.script }}
+        run: npm run dist:win
 
       - name: List built artifacts
         shell: bash
         run: ls -lh desktop/release/
 
-      - name: Upload built installers as workflow artifact
+      - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: installers-${{ matrix.os }}
+          name: installers-windows
           if-no-files-found: error
-          path: |
-            desktop/release/*.exe
-            desktop/release/*.AppImage
-            desktop/release/*.deb
-            desktop/release/*.dmg
+          path: desktop/release/*.exe
 
-  publish-release:
-    name: Publish GitHub Release
-    needs: build-desktop
+  build-linux:
+    name: Build Linux (x64)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Download all installer artifacts
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Build Linux installers
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npm run dist:linux
+
+      - name: List built artifacts
+        run: ls -lh desktop/release/
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: installers-linux
+          if-no-files-found: error
+          path: |
+            desktop/release/*.AppImage
+            desktop/release/*.deb
+
+  publish-release:
+    name: Publish Windows, Linux & Android Release
+    needs: [build-windows, build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Windows and Linux artifacts
         uses: actions/download-artifact@v4
         with:
           path: artifacts
@@ -123,3 +139,38 @@ jobs:
           else
             gh release create "$TAG" upload/* --target main --title "Free Movies $TAG" --notes-file release-notes.md --latest
           fi
+
+  build-macos:
+    name: Build & Attach macOS (arm64 + x64)
+    needs: publish-release
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Build macOS installers
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npm run dist:mac
+
+      - name: Read app version
+        id: ver
+        run: echo "version=$(node -p "require('./desktop/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Attach macOS installers to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ steps.ver.outputs.version }}
+        run: |
+          ls -lh desktop/release/
+          gh release upload "$TAG" desktop/release/*.dmg --clobber
