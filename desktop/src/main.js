@@ -284,7 +284,21 @@ function handleKeyboardShortcut(event, input) {
     adjustZoom(0);
   } else if (key === "Escape") {
     if (state.htmlFullscreen && wc) {
-      wc.executeJavaScript("if(document.fullscreenElement)document.exitFullscreen();").catch(() => {});
+      wc.executeJavaScript(
+        "(function(){try{if(document.fullscreenElement){document.exitFullscreen();return true;}if(document.webkitFullscreenElement){document.webkitExitFullscreen();return true;}}catch(e){}return false;})()"
+      )
+        .then((exited) => {
+          if (!exited && state.htmlFullscreen) {
+            state.htmlFullscreen = false;
+            layoutContentView();
+            emitState();
+          }
+        })
+        .catch(() => {
+          state.htmlFullscreen = false;
+          layoutContentView();
+          emitState();
+        });
     } else if (state.fullscreen) {
       toggleFullscreen();
     }
@@ -316,6 +330,7 @@ function createWindow() {
   });
 
   Menu.setApplicationMenu(null);
+  mainWindow.setMenuBarVisibility(false);
 
   const contentSession = session.fromPartition("persist:freemovies");
   contentSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));

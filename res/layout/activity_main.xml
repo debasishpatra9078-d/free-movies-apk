@@ -260,7 +260,23 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="#FF000000"
-        android:visibility="gone" />
+        android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/btn_exit_fullscreen"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="16dp"
+            android:alpha="0.82"
+            android:background="@drawable/bg_exit_fs"
+            android:contentDescription="@string/desc_exit_fullscreen"
+            android:elevation="24dp"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_close" />
+    </FrameLayout>
 
     <!-- Cinematic Aurora Launch Splash Overlay -->
     <FrameLayout

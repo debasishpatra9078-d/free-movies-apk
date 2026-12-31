@@ -81,11 +81,14 @@ public class MainActivity extends Activity {
     private FrameLayout errorOverlay;
     private TextView errorSubtitle;
     private FrameLayout fullscreenContainer;
+    private ImageButton btnExitFullscreen;
     private FrameLayout splashOverlay;
 
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
     private int originalOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
+    private boolean forcedLandscapeForVideo = false;
+    private boolean exitingFullscreenVideo = false;
     private boolean mainFrameFailed = false;
     private long lastBackPressMs = 0L;
     private long splashStartMs = 0L;
@@ -97,6 +100,7 @@ public class MainActivity extends Activity {
     private String defaultUserAgent;
     private volatile String currentMainUrl = HOME_URL;
     private OnBackInvokedCallback backInvokedCallback;
+    private OnBackInvokedCallback fullscreenBackCallback;
 
     private final Runnable dismissSplashRunnable = this::dismissSplash;
 
@@ -124,13 +128,14 @@ public class MainActivity extends Activity {
         errorOverlay = findViewById(R.id.error_overlay);
         errorSubtitle = findViewById(R.id.error_subtitle);
         fullscreenContainer = findViewById(R.id.fullscreen_container);
+        btnExitFullscreen = findViewById(R.id.btn_exit_fullscreen);
         splashOverlay = findViewById(R.id.splash_overlay);
         Button btnRetry = findViewById(R.id.btn_retry);
         Button btnHomeError = findViewById(R.id.btn_home_error);
 
         prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         adBlocker.setEnabled(prefs.getBoolean(KEY_ADBLOCK_ENABLED, true));
-        boolean defaultDesktop = isWideScreen(getResources().getConfiguration());
+        boolean defaultDesktop = isLargeScreen(getResources().getConfiguration());
         desktopModeEnabled = prefs.getBoolean(KEY_DESKTOP_MODE, defaultDesktop);
 
         adBlocker.loadCacheAsync(this, prefs, (totalRules, updated) -> {
@@ -244,19 +249,23 @@ public class MainActivity extends Activity {
         if (btnDesktopMenu != null) {
             btnDesktopMenu.setOnClickListener(v -> showQuickMenu());
         }
+        if (btnExitFullscreen != null) {
+            btnExitFullscreen.setOnClickListener(v -> exitFullscreenVideo());
+        }
     }
 
-    private boolean isWideScreen(Configuration cfg) {
-        if (cfg == null) {
-            return false;
-        }
-        return cfg.screenWidthDp >= DESKTOP_BAR_MIN_WIDTH_DP;
+    private boolean isLargeScreen(Configuration cfg) {
+        return cfg != null && cfg.smallestScreenWidthDp >= 600;
+    }
+
+    private boolean shouldShowDesktopBar(Configuration cfg) {
+        return isLargeScreen(cfg) && cfg.screenWidthDp >= DESKTOP_BAR_MIN_WIDTH_DP;
     }
 
     private void updateResponsiveChrome(Configuration cfg) {
-        desktopBarActive = isWideScreen(cfg);
+        desktopBarActive = shouldShowDesktopBar(cfg);
         if (desktopToolbar != null) {
-            desktopToolbar.setVisibility(desktopBarActive ? View.VISIBLE : View.GONE);
+            desktopToolbar.setVisibility(desktopBarActive && !windowFullscreen ? View.VISIBLE : View.GONE);
         }
         if (desktopBarActive) {
             if (headerLogo != null) {
@@ -329,6 +338,10 @@ public class MainActivity extends Activity {
         if (desktopToolbar != null && desktopBarActive) {
             desktopToolbar.setVisibility(windowFullscreen ? View.GONE : View.VISIBLE);
         }
+        updateFullscreenBackCallback();
+        if (mainContent != null) {
+            mainContent.requestApplyInsets();
+        }
     }
 
     private void updateNavButtons() {
@@ -355,6 +368,16 @@ public class MainActivity extends Activity {
             boolean alt = event.isAltPressed();
             boolean shift = event.isShiftPressed();
 
+            if (code == KeyEvent.KEYCODE_BACK) {
+                if (customView != null) {
+                    exitFullscreenVideo();
+                    return true;
+                }
+                if (windowFullscreen) {
+                    toggleWindowFullscreen();
+                    return true;
+                }
+            }
             if (code == KeyEvent.KEYCODE_F11) {
                 toggleWindowFullscreen();
                 return true;
@@ -638,6 +661,24 @@ public class MainActivity extends Activity {
         });
 
         splashOverlay.setOnApplyWindowInsetsListener((view, insets) -> insets);
+
+        if (fullscreenContainer != null && btnExitFullscreen != null) {
+            fullscreenContainer.setOnApplyWindowInsetsListener((view, insets) -> {
+                int cutoutTop = 0;
+                int cutoutRight = 0;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    Insets cutout = insets.getInsets(WindowInsets.Type.displayCutout());
+                    cutoutTop = cutout.top;
+                    cutoutRight = cutout.right;
+                }
+                int base = Math.round(16f * getResources().getDisplayMetrics().density);
+                FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) btnExitFullscreen.getLayoutParams();
+                lp.topMargin = base + cutoutTop;
+                lp.setMarginEnd(base + cutoutRight);
+                btnExitFullscreen.setLayoutParams(lp);
+                return insets;
+            });
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -686,6 +727,23 @@ public class MainActivity extends Activity {
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT,
                     backInvokedCallback
             );
+        }
+    }
+
+    private void updateFullscreenBackCallback() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return;
+        }
+        boolean active = (customView != null || windowFullscreen);
+        if (active && fullscreenBackCallback == null) {
+            fullscreenBackCallback = this::handleBackAction;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_OVERLAY,
+                    fullscreenBackCallback
+            );
+        } else if (!active && fullscreenBackCallback != null) {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(fullscreenBackCallback);
+            fullscreenBackCallback = null;
         }
     }
 
@@ -777,43 +835,81 @@ public class MainActivity extends Activity {
 
     private void enterFullscreenVideo(View view, WebChromeClient.CustomViewCallback callback) {
         if (customView != null) {
-            callback.onCustomViewHidden();
+            if (callback != null) {
+                callback.onCustomViewHidden();
+            }
             return;
         }
         dismissSplash();
         customView = view;
         customViewCallback = callback;
         originalOrientation = getRequestedOrientation();
+        forcedLandscapeForVideo = false;
 
-        fullscreenContainer.addView(view, new FrameLayout.LayoutParams(
+        // Add video view below the floating exit button so exit button stays clickable.
+        fullscreenContainer.addView(view, 0, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
         ));
+        if (btnExitFullscreen != null) {
+            btnExitFullscreen.setVisibility(View.VISIBLE);
+            btnExitFullscreen.bringToFront();
+        }
         fullscreenContainer.setVisibility(View.VISIBLE);
+        fullscreenContainer.requestApplyInsets();
         mainContent.setVisibility(View.GONE);
-        if (!desktopBarActive) {
+        if (!isLargeScreen(getResources().getConfiguration())) {
+            forcedLandscapeForVideo = true;
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         }
         setImmersiveMode(true);
+        updateFullscreenBackCallback();
     }
 
     private void exitFullscreenVideo() {
-        if (customView == null) {
+        exitFullscreenVideo(false);
+    }
+
+    private void exitFullscreenVideo(boolean destroying) {
+        if (exitingFullscreenVideo || customView == null) {
             return;
         }
-        fullscreenContainer.removeView(customView);
-        fullscreenContainer.setVisibility(View.GONE);
-        mainContent.setVisibility(View.VISIBLE);
-        customView = null;
-
-        if (customViewCallback != null) {
-            customViewCallback.onCustomViewHidden();
+        exitingFullscreenVideo = true;
+        try {
+            View viewToRemove = customView;
+            WebChromeClient.CustomViewCallback cb = customViewCallback;
+            customView = null;
             customViewCallback = null;
+
+            fullscreenContainer.removeView(viewToRemove);
+            fullscreenContainer.setVisibility(View.GONE);
+            mainContent.setVisibility(View.VISIBLE);
+
+            if (cb != null) {
+                cb.onCustomViewHidden();
+            }
+            if (!destroying && webView != null) {
+                webView.evaluateJavascript(
+                        "(function(){try{if(document.fullscreenElement)document.exitFullscreen();if(document.webkitFullscreenElement)document.webkitExitFullscreen();}catch(e){}})();",
+                        null
+                );
+            }
+            if (forcedLandscapeForVideo) {
+                forcedLandscapeForVideo = false;
+                setRequestedOrientation(originalOrientation);
+            }
+            setImmersiveMode(windowFullscreen);
+            updateFullscreenBackCallback();
+            if (mainContent != null) {
+                mainContent.requestApplyInsets();
+                mainContent.requestLayout();
+            }
+            if (!destroying) {
+                updateResponsiveChrome(getResources().getConfiguration());
+            }
+        } finally {
+            exitingFullscreenVideo = false;
         }
-        if (!desktopBarActive) {
-            setRequestedOrientation(originalOrientation);
-        }
-        setImmersiveMode(windowFullscreen);
     }
 
     private void setImmersiveMode(boolean enable) {
@@ -831,6 +927,7 @@ public class MainActivity extends Activity {
                     );
                 } else {
                     controller.show(WindowInsets.Type.systemBars());
+                    controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_DEFAULT);
                 }
             }
         } else {
@@ -992,11 +1089,17 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         mainHandler.removeCallbacks(dismissSplashRunnable);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && backInvokedCallback != null) {
-            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backInvokedCallback);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (fullscreenBackCallback != null) {
+                getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(fullscreenBackCallback);
+                fullscreenBackCallback = null;
+            }
+            if (backInvokedCallback != null) {
+                getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backInvokedCallback);
+            }
         }
         if (customView != null) {
-            exitFullscreenVideo();
+            exitFullscreenVideo(true);
         }
         webView.removeJavascriptInterface("FreeMoviesApp");
         webView.stopLoading();

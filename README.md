@@ -5,53 +5,51 @@
   <p>Open-source <strong>Android (Phone, Tablet & Desktop)</strong> and <strong>Desktop (Windows / Linux / macOS)</strong> app with animated frosted-glass aurora UI and built-in Ad Shield.</p>
 
   <p>
-    <a href="https://github.com/debasishpatrag1/free-movies-apk/raw/main/releases/free-movies.apk">
-      <img src="https://img.shields.io/badge/Download%20APK-Android%20(v1.0.0)-7C3AED?style=for-the-badge&logo=android&logoColor=white" alt="Download Android APK" />
+    <a href="https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Setup-win-x64.exe">
+      <img src="https://img.shields.io/badge/Windows%20Installer-.exe%20(x64)-06B6D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows Installer" />
     </a>
-    <a href="#desktop-windows--linux--macos">
-      <img src="https://img.shields.io/badge/Desktop%20App-Win%20%7C%20Linux%20%7C%20macOS-06B6D4?style=for-the-badge&logo=electron&logoColor=white" alt="Desktop App" />
+    <a href="https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/free-movies.apk">
+      <img src="https://img.shields.io/badge/Android%20APK-v1.0.1-7C3AED?style=for-the-badge&logo=android&logoColor=white" alt="Download Android APK" />
     </a>
-    <a href="LICENSE">
-      <img src="https://img.shields.io/badge/License-MIT-EC4899?style=for-the-badge" alt="MIT License" />
+    <a href="https://github.com/debasishpatrag1/free-movies-apk/releases/latest">
+      <img src="https://img.shields.io/badge/All%20Downloads-Releases-EC4899?style=for-the-badge&logo=github&logoColor=white" alt="All Releases" />
     </a>
   </p>
 </div>
 
 ---
 
-## Install
+## Direct Install
 
-### Android (Phone, Tablet & Chromebook / Desktop)
+Download and install directly on your laptop or phone — no extra app or Node.js required.
 
-**[Direct Download: `free-movies.apk` (v1.0.0)](https://github.com/debasishpatrag1/free-movies-apk/raw/main/releases/free-movies.apk)**
+| Platform | Format | Direct Download |
+| --- | --- | --- |
+| **Windows 10/11** (Recommended) | Setup Installer (`.exe`) | [Free-Movies-Setup-win-x64.exe](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Setup-win-x64.exe) |
+| **Windows 10/11** | Portable (No Install `.exe`) | [Free-Movies-Portable-win-x64.exe](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Portable-win-x64.exe) |
+| **Linux** | AppImage | [Free-Movies-linux-x86_64.AppImage](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-linux-x86_64.AppImage) |
+| **Linux** (Ubuntu / Debian) | `.deb` Package | [Free-Movies-linux-amd64.deb](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-linux-amd64.deb) |
+| **macOS** (Apple Silicon M1–M4) | `.dmg` Installer | [Free-Movies-mac-arm64.dmg](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-mac-arm64.dmg) |
+| **macOS** (Intel) | `.dmg` Installer | [Free-Movies-mac-x64.dmg](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-mac-x64.dmg) |
+| **Android** (Phone, Tablet & Chromebook) | APK (`v1.0.1`) | [free-movies.apk](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/free-movies.apk) |
 
-1. Tap the **Download APK** button above to download `free-movies.apk` directly.
-2. Open the downloaded file on your device.
-3. If prompted, allow **Install unknown apps** for your browser or file manager.
-4. Tap **Install** and launch **Free Movies**.
+### Windows / Laptop Install Steps
+1. Click **[Free-Movies-Setup-win-x64.exe](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Setup-win-x64.exe)** to download directly to your PC.
+2. Double-click the downloaded `.exe` file. *(If Windows SmartScreen warns about an unsigned open-source app, click **More info → Run anyway**.)*
+3. Follow the installer wizard and launch **Free Movies** from your Desktop or Start Menu.
+4. Prefer no installation? Download **[Free-Movies-Portable-win-x64.exe](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Portable-win-x64.exe)** and run it directly.
 
-> **Direct URL:** `https://github.com/debasishpatrag1/free-movies-apk/raw/main/releases/free-movies.apk`  
-> **Release Page:** [Free Movies v1.0.0](https://github.com/debasishpatrag1/free-movies-apk/releases/tag/v1.0.0)  
+### Linux / macOS Install Steps
+- **Linux (`.deb`):** `sudo apt install ./Free-Movies-linux-amd64.deb`
+- **Linux (`.AppImage`):** `chmod +x Free-Movies-linux-x86_64.AppImage && ./Free-Movies-linux-x86_64.AppImage`
+- **macOS (`.dmg`):** Open the `.dmg`, drag **Free Movies** into **Applications**. *(First launch: right-click → Open if Gatekeeper warns about an unsigned open-source build.)*
+
+### Android Install Steps
+1. Tap **[free-movies.apk](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/free-movies.apk)** (or [backup repo link](https://github.com/debasishpatrag1/free-movies-apk/raw/main/releases/free-movies.apk)) to download.
+2. Open `free-movies.apk` and allow **Install unknown apps** if prompted.
+3. Tap **Install** and open **Free Movies**.
+
 > **Extra Tip:** For system-wide ad blocking on Android, enable **Settings → Network & internet → Private DNS** with `dns.adguard-dns.com`.
-
-### Desktop (Windows / Linux / macOS)
-
-Requires **Node.js 18+** and **npm**.
-
-```bash
-git clone https://github.com/debasishpatrag1/free-movies-apk.git
-cd free-movies-apk/desktop
-npm install
-npm start
-```
-
-To build native desktop installers on your machine:
-
-```bash
-npm run dist:win    # Windows NSIS installer + Portable .exe
-npm run dist:linux  # Linux AppImage + .deb
-npm run dist:mac    # macOS .dmg
-```
 
 ---
 
@@ -60,7 +58,7 @@ npm run dist:mac    # macOS .dmg
 - **App Name:** `Free Movies`
 - **Android Package Name:** `com.freemovies.app`
 - **Desktop App ID:** `com.freemovies.desktop`
-- **Version:** `1.0.0` (`versionCode 1`)
+- **Version:** `1.0.1` (`versionCode 2`)
 - **Android Min / Target SDK:** API `24` (Android 7.0) → API `35` (Android 15)
 - **Android Permissions:** `INTERNET`, `ACCESS_NETWORK_STATE`
 
@@ -83,9 +81,9 @@ npm run dist:mac    # macOS .dmg
   - HTTPS-only navigation, strict SSL rejection, pop-up blocking, disabled file/content access, disabled geolocation/permissions, and sandboxed/context-isolated Electron views.
 
 ### Android (Phone, Tablet & Chromebook / Desktop Mode)
-- **Phones (`< 720dp` width):** Compact single-row overlay with the animated **Free Movies** logo beside the 3-lines menu button and **Ad Shield** on the right (automatically hides on Series pages and open sidebar drawer).
-- **Tablets / Desktop Windows (`≥ 720dp` width):** Adaptive aurora toolbar above the WebView with **Free Movies** logo, **Back**, **Forward**, **Reload**, **Home**, **Desktop / Mobile Mode**, **Fullscreen**, **Ad Shield**, and **More Options**.
-- **Resizable & Touch-Optional:** Supports split-screen, freeform desktop windows, DeX, ChromeOS, keyboards, and mice (`android:resizeableActivity="true"`).
+- **Phones:** Compact single-row overlay with the animated **Free Movies** logo beside the 3-lines menu button and **Ad Shield** on the right (stays phone mode even when rotated sideways for video!).
+- **Tablets / Desktop Windows (`smallestScreenWidthDp ≥ 600` & width `≥ 720dp`):** Adaptive aurora toolbar above the WebView with **Free Movies** logo, **Back**, **Forward**, **Reload**, **Home**, **Desktop / Mobile Mode**, **Fullscreen**, **Ad Shield**, and **More Options**.
+- **Reliable Fullscreen Exit:** Floating cutout-safe **Exit Fullscreen (`×`)** button, `PRIORITY_OVERLAY` Back gesture handler, hardware Back key (`KEYCODE_BACK`), and `Esc` key all exit fullscreen cleanly and restore orientation & system bars.
 - **Keyboard Shortcuts:** `Alt+←`/`Alt+→` (Back/Forward), `F5`/`Ctrl+R` (Reload), `Ctrl+H` (Home), `Ctrl+Shift+D` (Desktop/Mobile Mode), `Ctrl+Shift+S` (Ad Shield), `F11` (Fullscreen), `Esc` (Exit Fullscreen).
 
 ### Desktop App (`desktop/` — Electron)
@@ -101,13 +99,21 @@ python3 generate_icons.py
 ```
 
 ### Build Android APK
-Requires Java JDK, Android SDK `build-tools/35.0.0`, and `platforms/android-35` (`ANDROID_HOME` set).
-
 ```bash
 export KEY_PASS="your-keystore-password"
 ./build.sh
 ```
 The signed APK is generated at `dist/free-movies.apk`.
+
+### Build Desktop App Locally (Optional)
+```bash
+cd desktop
+npm install
+npm start          # Run desktop app
+npm run dist:win   # Windows Setup + Portable .exe
+npm run dist:linux # Linux AppImage + .deb
+npm run dist:mac   # macOS .dmg (arm64 + x64)
+```
 
 ## License
 

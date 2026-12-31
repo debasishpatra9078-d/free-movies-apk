@@ -1,0 +1,125 @@
+name: Build Desktop Installers & Publish Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - "releases/free-movies.apk"
+      - ".github/workflows/build-desktop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-desktop:
+    name: Build ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows (x64)
+            os: windows-latest
+            script: dist:win
+          - label: Linux (x64)
+            os: ubuntu-latest
+            script: dist:linux
+          - label: macOS (arm64 + x64)
+            os: macos-latest
+            script: dist:mac
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Build installers
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npm run ${{ matrix.script }}
+
+      - name: List built artifacts
+        shell: bash
+        run: ls -lh desktop/release/
+
+      - name: Upload built installers as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.os }}
+          if-no-files-found: error
+          path: |
+            desktop/release/*.exe
+            desktop/release/*.AppImage
+            desktop/release/*.deb
+            desktop/release/*.dmg
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: build-desktop
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all installer artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Collect release assets
+        run: |
+          mkdir -p upload
+          cp -f releases/free-movies.apk upload/free-movies.apk
+          cp -f artifacts/* upload/
+          ls -lh upload/
+
+      - name: Read app version
+        id: ver
+        run: echo "version=$(node -p "require('./desktop/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ steps.ver.outputs.version }}
+        run: |
+          cat <<'EOF' > release-notes.md
+          ## Direct Install
+
+          | Platform | Direct Download |
+          | --- | --- |
+          | **Android** (Phone, Tablet & Chromebook) | [free-movies.apk](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/free-movies.apk) |
+          | **Windows** (Installer) | [Free-Movies-Setup-win-x64.exe](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Setup-win-x64.exe) |
+          | **Windows** (Portable, no install) | [Free-Movies-Portable-win-x64.exe](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-Portable-win-x64.exe) |
+          | **Linux** (AppImage) | [Free-Movies-linux-x86_64.AppImage](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-linux-x86_64.AppImage) |
+          | **Linux** (Debian / Ubuntu `.deb`) | [Free-Movies-linux-amd64.deb](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-linux-amd64.deb) |
+          | **macOS** (Apple Silicon M1–M4) | [Free-Movies-mac-arm64.dmg](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-mac-arm64.dmg) |
+          | **macOS** (Intel) | [Free-Movies-mac-x64.dmg](https://github.com/debasishpatrag1/free-movies-apk/releases/latest/download/Free-Movies-mac-x64.dmg) |
+
+          ### What's Fixed in v1.0.1
+          - **Android Fullscreen Exit Fix:**
+            - Fixed landscape phone rotation falsely activating tablet/desktop mode (`smallestScreenWidthDp >= 600` check), which prevented exiting fullscreen and locked orientation in landscape.
+            - Added a subtle floating **Exit Fullscreen (`×`)** button inside the fullscreen video player (cutout-safe margins).
+            - Guaranteed Back gesture/button (`PRIORITY_OVERLAY` `OnBackInvokedCallback` + `KEYCODE_BACK` + `Esc`) always exits fullscreen video and restores system bars cleanly.
+            - Added re-entrancy guard and JS `exitFullscreen` / `webkitExitFullscreen` cleanup.
+          - **Direct Desktop Installers:** Automated Windows (`.exe`), Linux (`.AppImage` / `.deb`), and macOS (`.dmg`) installers attached directly to GitHub Releases.
+          - **Desktop Fullscreen Fix:** Added `webkitExitFullscreen` fallback and stuck-state recovery on `Esc`.
+          EOF
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" upload/* --clobber
+            gh release edit "$TAG" --title "Free Movies $TAG" --notes-file release-notes.md --latest
+          else
+            gh release create "$TAG" upload/* --target main --title "Free Movies $TAG" --notes-file release-notes.md --latest
+          fi
